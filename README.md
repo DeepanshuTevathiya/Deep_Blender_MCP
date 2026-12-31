@@ -23,8 +23,8 @@ AI Client (MCP Client) ──stdio──> blender_server.py (MCP Server) ──>
 ## 1. Clone & Install
 
 ```bash
-git clone [https://github.com/DeepanshuTevathiya/](https://github.com/DeepanshuTevathiya/)<repo-name>.git
-cd <repo-name>
+git clone https://github.com/DeepanshuTevathiya/Deep_Blender_MCP.git
+cd Deep_Blender_MCP
 uv sync
 ```
 
