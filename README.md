@@ -1,4 +1,4 @@
-# Blender MCP
+# Deep Blender MCP
 
 A local Model Context Protocol (MCP) server that connects AI agents (Antigravity, Claude Code, Codex) to Blender for AI-driven 3D modeling.
 
