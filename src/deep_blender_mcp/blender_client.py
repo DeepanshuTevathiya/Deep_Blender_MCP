@@ -9,7 +9,7 @@ TIMEOUT = 10.0
 def send_command(command: str, params: dict | None=None) -> dict:
     payload = {"command": command, "params": params or {}}
     try:
-        with socket.create_connection((HOST, PORT), timeout=TIMEOUT) as sock:
+        with socket.create_connection((HOST, PORT), timeout=TIMEOUT) as sock: #setup connect with ip of blender server.
             sock.sendall(json.dumps(payload).encode("utf-8"))
 
             chunks = []
