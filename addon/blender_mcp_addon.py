@@ -94,6 +94,59 @@ def handle_set_object_color(params):
 
     return {"name": obj.name, "material": mat.name, "color": list(rgba)}
 
+# NEW CODE
+def handle_set_object_material(params):
+    name = params.get("name")
+    obj = bpy.data.objects.get(name)
+    if not obj or obj.type != "MESH":
+        raise ValueError(f"Mesh object '{name}' not found")
+
+    applied = {}
+    if params.get("smooth_shading") is not None:
+        smooth = bool(params["smooth_shading"])
+        for poly in obj.data.polygons:
+            poly.use_smooth = smooth
+        applied["smooth_shading"] = smooth
+
+    mat_name = f"{obj.name}_Mat"
+    mat = obj.active_material or bpy.data.materials.get(mat_name) or bpy.data.materials.new(name=mat_name)
+    if hasattr(mat, "use_nodes"):
+        mat.use_nodes = True
+
+    if obj.data.materials:
+        obj.data.materials[0] = mat
+    else:
+        obj.data.materials.append(mat)
+
+    bsdf = mat.node_tree.nodes.get("Principled BSDF") if mat.node_tree else None
+    if bsdf:
+        if params.get("color") is not None:
+            color = params["color"]
+            if len(color) == 3:
+                color = [*color, 1.0]
+            rgba = tuple(float(c) for c in color[:4])
+            mat.diffuse_color = rgba
+            if "Base Color" in bsdf.inputs:
+                bsdf.inputs["Base Color"].default_value = rgba
+            applied["color"] = list(rgba)
+
+        for param_key, input_names in (
+            ("roughness", ("Roughness",)),
+            ("metallic", ("Metallic",)),
+            ("coat_weight", ("Coat Weight", "Clearcoat")),
+            ("transmission_weight", ("Transmission Weight", "Transmission")),
+        ):
+            val = params.get(param_key)
+            if val is not None:
+                for input_name in input_names:
+                    if input_name in bsdf.inputs:
+                        bsdf.inputs[input_name].default_value = float(val)
+                        applied[param_key] = float(val)
+                        break
+
+    return {"name": obj.name, "material": mat.name, "applied": applied}
+# NEW CODE
+
 def handle_delete_object(params):
     name = params.get("name")
     if name == "ALL":
@@ -114,6 +167,9 @@ HANDLERS = {
     "get_scene_info": handle_get_scene_info,
     "create_object": handle_create_object,
     "set_object_color": handle_set_object_color,
+    # NEW CODE
+    "set_object_material": handle_set_object_material,
+    # NEW CODE
     "delete_object": handle_delete_object
 }
 
